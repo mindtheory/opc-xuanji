@@ -5,6 +5,7 @@ usecases:
   - id: UC-001
     title: 视图级授权查询共享数据
     requirement: REQ-VIEW-001
+    requirements: [REQ-VIEW-001, REQ-VIEW-002, REQ-VIEW-004]
     actors:
       - 员工插件
       - 中枢
@@ -27,6 +28,7 @@ usecases:
   - id: UC-002
     title: 一次性令牌签发与消费
     requirement: REQ-TOKEN-001
+    requirements: [REQ-TOKEN-001, REQ-TOKEN-002, REQ-TOKEN-003, REQ-VIEW-003]
     actors:
       - 中枢
       - 员工插件
@@ -52,6 +54,7 @@ usecases:
   - id: UC-003
     title: 冲突冻结与老板裁决
     requirement: REQ-CONFLICT-001
+    requirements: [REQ-CONFLICT-001, REQ-CONFLICT-002, REQ-CONFLICT-003]
     actors:
       - 员工插件
       - 老板
@@ -78,6 +81,7 @@ usecases:
   - id: UC-004
     title: 流程注册与准入守卫
     requirement: REQ-WF-001
+    requirements: [REQ-EMP-005, REQ-WF-001, REQ-WF-004, REQ-WF-006, REQ-WF-007, REQ-WF-008, REQ-WF-009]
     actors:
       - 中枢
       - Registry
@@ -125,6 +129,7 @@ usecases:
   - id: UC-006
     title: Verifier 评判与低置信升级
     requirement: REQ-WF-003
+    requirements: [REQ-WF-003, REQ-WF-005]
     actors:
       - Verifier
       - 老板
@@ -148,6 +153,7 @@ usecases:
   - id: UC-007
     title: 审计写入与哈希链导出
     requirement: REQ-AUDIT-001
+    requirements: [REQ-AUDIT-001, REQ-AUDIT-002, REQ-AUDIT-003, REQ-AUDIT-004]
     actors:
       - 中枢
       - 审计归档任务
@@ -172,6 +178,7 @@ usecases:
   - id: UC-008
     title: 定时自动化任务的配置与执行
     requirement: REQ-TASK-001
+    requirements: [REQ-TASK-001, REQ-TASK-003]
     actors:
       - 老板
       - 调度器
@@ -248,6 +255,7 @@ usecases:
   - id: UC-011
     title: 会话与记忆授权读取
     requirement: REQ-WEB-002
+    requirements: [REQ-WEB-002, REQ-WEB-006]
     actors:
       - 老板
       - opc_web
@@ -524,6 +532,7 @@ usecases:
   - id: UC-022
     title: 公司基础资源登记与默认口径
     requirement: REQ-PRJ-023
+    requirements: [REQ-PRJ-023, REQ-PRJ-024]
     actors:
       - 老板
       - 项目监理
@@ -552,6 +561,7 @@ usecases:
   - id: UC-023
     title: 新建项目按公司默认资源选型
     requirement: REQ-PRJ-025
+    requirements: [REQ-PRJ-025, REQ-PRJ-026]
     actors:
       - 老板
       - 项目监理
@@ -579,6 +589,7 @@ usecases:
   - id: UC-024
     title: 建项目填写版本库并自动检出入档（Git/SVN）
     requirement: REQ-PRJ-027
+    requirements: [REQ-PRJ-027, REQ-PRJ-028, REQ-PRJ-036, REQ-PRJ-037]
     actors:
       - 老板
       - 项目监理
@@ -618,6 +629,7 @@ usecases:
   - id: UC-025
     title: 自动生成开发/测试/部署计划并推送裁决
     requirement: REQ-PRJ-029
+    requirements: [REQ-PRJ-029, REQ-PRJ-030, REQ-PRJ-037, REQ-PRJ-038, REQ-PRJ-039]
     actors:
       - 老板
       - 项目监理
@@ -653,6 +665,7 @@ usecases:
   - id: UC-026
     title: 自动化生产（代码骨架、测试流水线、测试环境发布）
     requirement: REQ-PRJ-031
+    requirements: [REQ-PRJ-031, REQ-PRJ-032, REQ-PRJ-033]
     actors:
       - 老板
       - 项目监理
@@ -683,6 +696,7 @@ usecases:
   - id: UC-027
     title: 用量遥测与使用习惯审视
     requirement: REQ-OPS-002
+    requirements: [REQ-OPS-002, REQ-OPS-003]
     actors:
       - 老板
       - 中枢
@@ -910,3 +924,88 @@ usecases:
       - sales_orders 值守拉取「我卖出的」订单（平台订单号幂等），新单自动生产交付物落盘并微信提醒
       - 老板确认发货（generated→shipping），值守平台侧点发货；买家确认收货后记账 settled
       - 全程风控：总开关急停、每日动作上限超限自动急停、上架/发货必须老板确认、不做资金操作、全写审计
+
+  - id: UC-035
+    title: 员工插件清单与 manifest
+    requirement: REQ-EMP-001
+    actors:
+      - 老板
+      - 系统
+    goal: 员工插件清单与 manifest
+    entities: [EmployeePlugin]
+    api: []
+    tests: [TC-EMP-001]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「员工插件清单与 manifest」
+      - 写审计并返回统一 Result<T>
+  - id: UC-036
+    title: 安装、启用、停用与卸载
+    requirement: REQ-EMP-002
+    actors:
+      - 老板
+      - 系统
+    goal: 安装、启用、停用与卸载
+    entities: [EmployeePlugin, AuditLog]
+    api: []
+    tests: [TC-EMP-002]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「安装、启用、停用与卸载」
+      - 写审计并返回统一 Result<T>
+  - id: UC-037
+    title: 派工隔离与最小权限
+    requirement: REQ-EMP-003
+    actors:
+      - 老板
+      - 系统
+    goal: 派工隔离与最小权限
+    entities: [EmployeePlugin, Token]
+    api: []
+    tests: [TC-EMP-001]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「派工隔离与最小权限」
+      - 写审计并返回统一 Result<T>
+  - id: UC-038
+    title: 版本、兼容与依赖
+    requirement: REQ-EMP-004
+    actors:
+      - 老板
+      - 系统
+    goal: 版本、兼容与依赖
+    entities: [EmployeePlugin]
+    api: []
+    tests: [TC-EMP-001]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「版本、兼容与依赖」
+      - 写审计并返回统一 Result<T>
+  - id: UC-039
+    title: 员工包导出
+    requirement: REQ-EMP-006
+    actors:
+      - 老板
+      - 系统
+    goal: 员工包导出
+    entities: [EmployeePlugin]
+    api: []
+    tests: [TC-EMP-003]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「员工包导出」
+      - 写审计并返回统一 Result<T>
+  - id: UC-040
+    title: 员工包导入
+    requirement: REQ-EMP-007
+    actors:
+      - 老板
+      - 系统
+    goal: 员工包导入
+    entities: [EmployeePlugin, AuditLog]
+    api: []
+    tests: [TC-EMP-003]
+    preconditions: 插件目录已初始化
+    steps:
+      - 调用对应接口完成「员工包导入」
+      - 写审计并返回统一 Result<T>

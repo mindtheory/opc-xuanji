@@ -234,6 +234,17 @@ const ENTITIES = [
     [S("project_id", "bigint", false), S("resource_id", "bigint", false), S("role", "varchar(16)", false), S("applied_by_default", "boolean", false), S("created_at", "timestamptz")], []],
   ["RadarItem", "stat.radar_item", "web", "entity",
     [S("radar_type", "varchar(16)", false), S("title", "varchar(256)", false), S("url", "text", false), S("published_at", "date"), S("score", "numeric(5,2)", false), S("reason", "text", false), S("risks", "jsonb", false), S("dedupe_key", "varchar(256)", false), S("status", "varchar(16)", false), S("created_at", "timestamptz")], []],
+  // ---------------- sales（存量域，2026-11-30 补入生成器） ----------------
+  ["SalesConfig", "sales.config", "sales", "entity",
+    [S("enabled", "boolean", false), S("categories", "jsonb", false), S("keywords", "jsonb", false), S("price_floor", "numeric(10,2)", false), S("price_cap", "numeric(10,2)", false), S("daily_action_cap", "integer", false), S("actions_today", "integer", false), S("action_day", "date", false), S("pause_reason", "varchar(200)")], []],
+  ["SalesLead", "sales.lead", "sales", "entity",
+    [S("category", "varchar(32)", false), S("title", "varchar(200)", false), S("demand_note", "text"), S("source", "varchar(32)", false), S("evidence", "jsonb", false), S("ai_score", "numeric(4,3)"), S("status", "varchar(16)", false), S("product_id", "bigint"), S("run_id", "bigint")], []],
+  ["SalesProduct", "sales.product", "sales", "entity",
+    [S("lead_id", "bigint"), S("category", "varchar(32)", false), S("title", "varchar(200)", false), S("price", "numeric(10,2)", false), S("materials", "jsonb", false), S("delivery_spec", "text"), S("status", "varchar(16)", false), S("platform_item_id", "varchar(64)"), S("listed_at", "timestamptz")], []],
+  ["SalesOrder", "sales.order", "sales", "entity",
+    [S("product_id", "bigint"), S("platform_order_id", "varchar(64)", false), S("buyer_nick", "varchar(128)"), S("title", "varchar(200)"), S("demand_text", "text"), S("amount", "numeric(10,2)"), S("status", "varchar(16)", false), S("deliverable_path", "text"), S("shipped_at", "timestamptz"), S("settled_at", "timestamptz")], []],
+  ["SalesRun", "sales.run", "sales", "entity",
+    [S("kind", "varchar(16)", false), S("status", "varchar(16)", false), S("summary", "jsonb", false), S("error", "text")], []],
 ];
 
 /* ---------- 极简块式 YAML 生成器（只覆盖本规格用到的形状） ---------- */
@@ -277,7 +288,9 @@ function build() {
   const doc = {
     package: "OPC-玄机 · 一人公司中枢",
     baselineTag: "v2.11-20261106",
-    schemaMapping: [],
+    schemaMapping: [
+      { legacy: "sales", semantic: "biz", note: "销售域存量 schema；按 C-22 登记为 biz 语义层（2026-11-30）" },
+    ],
     entities: ENTITIES.map(([name, table, module, kind, attributes, relations, vector]) => {
       const entity = {
         name,

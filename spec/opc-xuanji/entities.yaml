@@ -1,7 +1,10 @@
 # 由 scripts/gen-spec.mjs 生成，勿手改；改实体请改生成器后重跑。
 package: OPC-玄机 · 一人公司中枢
 baselineTag: v2.11-20261106
-schemaMapping: []
+schemaMapping:
+  - legacy: sales
+    semantic: biz
+    note: 销售域存量 schema；按 C-22 登记为 biz 语义层（2026-11-30）
 entities:
   - name: CompanyProfile
     table: biz.company_profile

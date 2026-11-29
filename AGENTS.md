@@ -133,6 +133,20 @@ C. 先不做 / 维持现状 | 代价/风险 | 影响
 - 未经老板明确要求，不主动 commit、不主动 push、不改远程配置。
 - 发现文档与代码不一致时，以代码事实为准，回写文档并在偏差登记中说明。
 
+### 9.1 三套工程约束的分工（CD-PTC / matrix-driven-dev / 界构）
+
+| 系统 | 定位 | 在本仓库的命令 |
+|---|---|---|
+| **CD-PTC** | 流程与门禁（D0–D5 / G0–G6 / 冻结清单 / 契约变更单） | `npm run gate:spec`、`npm run gate:check` |
+| **matrix-driven-dev** | 机器校验与证据纪律（model.yaml / C1–C22 / DL-01…12） | `npm run model:check`（补充检查单，不阻断，报告 `docs/过程资产/trace-report.md`） |
+| **界构（BoundaryForge）** | 守恒律机器化（C-41 需求 / C-42 契约 / C-43 语义 / C-44 损耗记账） | `npm run spec:conservation`、`npm run migrate:conservation` |
+
+- **冲突裁决**：与 CD-PTC 冲突时以 CD-PTC 为准，matrix-driven-dev 只作补充检查单。
+- **冻结清单**见 `docs/冻结清单.md`；改冻结项走契约变更单 `CM-<yyyymmdd>-<NN>`。
+- **派生视图禁手改**：`spec/opc-xuanji/*.yaml` 由 `scripts/gen-spec.mjs` 生成；`model.yaml` 由 `scripts/gen-model.mjs` 生成。改实体/用例先改生成器，再 `npm run gen:spec && npm run gen:model`。
+- **诚实失败**：所有检查只报告不自动改；未执行项标 `NOT_RUN`，不得伪造通过。
+- **界构守恒的已知差距**（截至 2026-11-30）：`sales` 存量 schema 未登记映射；58/92 需求未被用例覆盖；权限码模型未启用（L1 档位）。详见 `docs/界构-守恒落地.md`。
+
 ## 10. 自检
 
 每次重要会话结束前，问自己：

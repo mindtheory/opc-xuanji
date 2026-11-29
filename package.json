@@ -28,7 +28,13 @@
     "spec:check": "node scripts/check-spec.mjs --dir spec/opc-xuanji",
     "docs:check": "node scripts/check-docs.mjs --dir docs",
     "typecheck": "tsc --noEmit",
-    "gen:spec": "node scripts/gen-spec.mjs"
+    "gen:spec": "node scripts/gen-spec.mjs",
+    "spec:conservation": "node scripts/check-conservation.mjs --dir spec",
+    "migrate:conservation": "node scripts/check-conservation-sql.mjs --dir spec --migrations migrations",
+    "gen:model": "node scripts/gen-model.mjs",
+    "model:check": "node scripts/check-traceability.mjs",
+    "gate:spec": "npm run spec:check && npm run spec:conservation && npm run migrate:conservation",
+    "gate:check": "npm run gate:spec && npm run docs:check && npm run typecheck && npm test"
   },
   "dsh": {
     "engines": {

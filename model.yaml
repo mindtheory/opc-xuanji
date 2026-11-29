@@ -1,0 +1,1124 @@
+# 由 scripts/gen-model.mjs 从 spec 反向抽取生成；禁手改（派生视图）。改实体/用例请改 spec 生成器后重跑 `npm run gen:model`。
+meta:
+  package: "OPC-玄机 · 一人公司中枢"
+  generatedFrom: spec/opc-xuanji/ (B0 反向抽取)
+  stack: ["TypeScript", "Node", "PostgreSQL", "pgvector"]
+modules:
+  - name: platform
+    package: "opc.platform"
+    writeDomains: ["src/platform"]
+  - name: db
+    package: "opc.db"
+    writeDomains: ["src/db"]
+  - name: finance
+    package: "opc.domains.finance"
+    writeDomains: ["src/domains/finance"]
+  - name: legal
+    package: "opc.domains.legal"
+    writeDomains: ["src/domains/legal"]
+  - name: admin
+    package: "opc.domains.admin"
+    writeDomains: ["src/domains/admin"]
+  - name: strategy
+    package: "opc.domains.strategy"
+    writeDomains: ["src/domains/strategy"]
+  - name: project
+    package: "opc.domains.project"
+    writeDomains: ["src/domains/project"]
+  - name: crm
+    package: "opc.domains.crm"
+    writeDomains: ["src/domains/crm"]
+  - name: inventory
+    package: "opc.domains.inventory"
+    writeDomains: ["src/domains/inventory"]
+  - name: vehicle
+    package: "opc.domains.vehicle"
+    writeDomains: ["src/domains/vehicle"]
+  - name: intel
+    package: "opc.domains.intel"
+    writeDomains: ["src/domains/intel"]
+  - name: wbs
+    package: "opc.domains.wbs"
+    writeDomains: ["src/domains/wbs"]
+  - name: publicity
+    package: "opc.domains.publicity"
+    writeDomains: ["src/domains/publicity"]
+  - name: employees
+    package: "opc.employees"
+    writeDomains: ["src/employees"]
+  - name: agents
+    package: "opc.agents"
+    writeDomains: ["src/agents"]
+  - name: audit
+    package: "opc.audit"
+    writeDomains: ["src/audit"]
+  - name: workflow
+    package: "opc.workflow"
+    writeDomains: ["src/workflow"]
+  - name: scheduler
+    package: "opc.scheduler"
+    writeDomains: ["src/scheduler"]
+  - name: web
+    package: "opc.web"
+    writeDomains: ["src/web"]
+  - name: api
+    package: "opc.api"
+    writeDomains: ["src/api"]
+  - name: plugin
+    package: "opc.plugin"
+    writeDomains: ["src/plugin"]
+entities:
+  - id: CompanyProfile
+    module: platform
+    table: biz.company_profile
+    aggregateRoot: false
+    orm: drizzle
+  - id: ViewGrant
+    module: platform
+    table: ref.view_grant
+    aggregateRoot: false
+    orm: drizzle
+  - id: Token
+    module: platform
+    table: ref.token
+    aggregateRoot: false
+    orm: drizzle
+  - id: EmployeePlugin
+    module: platform
+    table: ref.employee_plugin
+    aggregateRoot: false
+    orm: drizzle
+  - id: ConflictQueue
+    module: platform
+    table: biz.conflict_queue
+    aggregateRoot: false
+    orm: drizzle
+  - id: Embedding
+    module: platform
+    table: vec.embedding
+    aggregateRoot: false
+    orm: drizzle
+  - id: Ledger
+    module: finance
+    table: biz.ledger
+    aggregateRoot: false
+    orm: drizzle
+  - id: TaxCalendar
+    module: finance
+    table: biz.tax_calendar
+    aggregateRoot: false
+    orm: drizzle
+  - id: ArAp
+    module: finance
+    table: biz.ar_ap
+    aggregateRoot: false
+    orm: drizzle
+  - id: Contract
+    module: legal
+    table: biz.contract
+    aggregateRoot: false
+    orm: drizzle
+  - id: RiskRule
+    module: legal
+    table: ref.risk_rule
+    aggregateRoot: false
+    orm: drizzle
+  - id: Event
+    module: admin
+    table: biz.event
+    aggregateRoot: false
+    orm: drizzle
+  - id: ActionItem
+    module: admin
+    table: biz.action_item
+    aggregateRoot: false
+    orm: drizzle
+  - id: Objective
+    module: strategy
+    table: biz.objective
+    aggregateRoot: false
+    orm: drizzle
+  - id: Decision
+    module: strategy
+    table: biz.decision
+    aggregateRoot: false
+    orm: drizzle
+  - id: Project
+    module: project
+    table: biz.project
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectMilestone
+    module: project
+    table: biz.project_milestone
+    aggregateRoot: false
+    orm: drizzle
+  - id: WorkLog
+    module: project
+    table: biz.work_log
+    aggregateRoot: false
+    orm: drizzle
+  - id: CodeRepository
+    module: project
+    table: ref.code_repository
+    aggregateRoot: false
+    orm: drizzle
+  - id: ArtifactRepository
+    module: project
+    table: ref.artifact_repository
+    aggregateRoot: false
+    orm: drizzle
+  - id: DeployEnvironment
+    module: project
+    table: ref.deploy_environment
+    aggregateRoot: false
+    orm: drizzle
+  - id: ReleaseOrder
+    module: project
+    table: biz.release_order
+    aggregateRoot: false
+    orm: drizzle
+  - id: TestPlan
+    module: project
+    table: biz.test_plan
+    aggregateRoot: false
+    orm: drizzle
+  - id: TestCase
+    module: project
+    table: biz.test_case
+    aggregateRoot: false
+    orm: drizzle
+  - id: TestSuite
+    module: project
+    table: biz.test_suite
+    aggregateRoot: false
+    orm: drizzle
+  - id: TestRun
+    module: project
+    table: biz.test_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: TestResult
+    module: project
+    table: biz.test_result
+    aggregateRoot: false
+    orm: drizzle
+  - id: Defect
+    module: project
+    table: biz.defect
+    aggregateRoot: false
+    orm: drizzle
+  - id: Customer
+    module: crm
+    table: biz.customer
+    aggregateRoot: false
+    orm: drizzle
+  - id: CustomerSensitive
+    module: crm
+    table: biz.customer_sensitive
+    aggregateRoot: false
+    orm: drizzle
+  - id: Commitment
+    module: crm
+    table: biz.commitment
+    aggregateRoot: false
+    orm: drizzle
+  - id: Quote
+    module: crm
+    table: biz.quote
+    aggregateRoot: false
+    orm: drizzle
+  - id: Sku
+    module: inventory
+    table: biz.sku
+    aggregateRoot: false
+    orm: drizzle
+  - id: StockTxn
+    module: inventory
+    table: biz.stock_txn
+    aggregateRoot: false
+    orm: drizzle
+  - id: VehicleLog
+    module: vehicle
+    table: biz.vehicle_log
+    aggregateRoot: false
+    orm: drizzle
+  - id: SubsidyStandard
+    module: vehicle
+    table: biz.subsidy_standard
+    aggregateRoot: false
+    orm: drizzle
+  - id: Lead
+    module: intel
+    table: biz.lead
+    aggregateRoot: false
+    orm: drizzle
+  - id: DdReport
+    module: intel
+    table: biz.dd_report
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelProjectScope
+    module: intel
+    table: biz.intel_project_scope
+    aggregateRoot: false
+    orm: drizzle
+  - id: Source
+    module: intel
+    table: biz.source
+    aggregateRoot: false
+    orm: drizzle
+  - id: SourceBinding
+    module: intel
+    table: biz.source_binding
+    aggregateRoot: false
+    orm: drizzle
+  - id: WatchTopic
+    module: intel
+    table: biz.watch_topic
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelTag
+    module: intel
+    table: biz.intel_tag
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelItem
+    module: intel
+    table: biz.intel_item
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelCollectRun
+    module: intel
+    table: stat.intel_collect_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelBrief
+    module: intel
+    table: biz.intel_brief
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelPushLog
+    module: intel
+    table: stat.intel_push_log
+    aggregateRoot: false
+    orm: drizzle
+  - id: IntelPipelineRun
+    module: intel
+    table: stat.intel_pipeline_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: WorkflowRegistry
+    module: workflow
+    table: ref.workflow_registry
+    aggregateRoot: false
+    orm: drizzle
+  - id: WorkflowInstance
+    module: workflow
+    table: audit.workflow_instance
+    aggregateRoot: false
+    orm: drizzle
+  - id: WorkflowNodeRun
+    module: workflow
+    table: audit.workflow_node_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: VerifierVerdict
+    module: workflow
+    table: audit.verifier_verdict
+    aggregateRoot: false
+    orm: drizzle
+  - id: AuditLog
+    module: audit
+    table: audit.audit_log
+    aggregateRoot: false
+    orm: drizzle
+  - id: AuditChainHead
+    module: audit
+    table: audit.audit_chain_head
+    aggregateRoot: false
+    orm: drizzle
+  - id: AuditExport
+    module: audit
+    table: audit.audit_export
+    aggregateRoot: false
+    orm: drizzle
+  - id: TaskSchedule
+    module: scheduler
+    table: stat.task_schedule
+    aggregateRoot: false
+    orm: drizzle
+  - id: TaskRun
+    module: scheduler
+    table: stat.task_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: Notification
+    module: scheduler
+    table: stat.notification
+    aggregateRoot: false
+    orm: drizzle
+  - id: DailyReport
+    module: scheduler
+    table: stat.daily_report
+    aggregateRoot: false
+    orm: drizzle
+  - id: WbsNode
+    module: wbs
+    table: biz.wbs_node
+    aggregateRoot: false
+    orm: drizzle
+  - id: WbsBaseline
+    module: wbs
+    table: biz.wbs_baseline
+    aggregateRoot: false
+    orm: drizzle
+  - id: WbsChange
+    module: wbs
+    table: biz.wbs_change
+    aggregateRoot: false
+    orm: drizzle
+  - id: PublicationPlan
+    module: publicity
+    table: biz.publication_plan
+    aggregateRoot: false
+    orm: drizzle
+  - id: Publication
+    module: publicity
+    table: biz.publication
+    aggregateRoot: false
+    orm: drizzle
+  - id: PublicationApproval
+    module: publicity
+    table: biz.publication_approval
+    aggregateRoot: false
+    orm: drizzle
+  - id: ChannelAccount
+    module: publicity
+    table: biz.channel_account
+    aggregateRoot: false
+    orm: drizzle
+  - id: EmployeePackage
+    module: employees
+    table: ref.employee_package
+    aggregateRoot: false
+    orm: drizzle
+  - id: EmployeeImportJob
+    module: employees
+    table: ref.employee_import_job
+    aggregateRoot: false
+    orm: drizzle
+  - id: WebIngestItem
+    module: web
+    table: stat.web_ingest_item
+    aggregateRoot: false
+    orm: drizzle
+  - id: WebSessionGrant
+    module: web
+    table: ref.web_session_grant
+    aggregateRoot: false
+    orm: drizzle
+  - id: WebSessionMessage
+    module: web
+    table: stat.web_session_message
+    aggregateRoot: false
+    orm: drizzle
+  - id: WebMemoryCard
+    module: web
+    table: stat.web_memory_card
+    aggregateRoot: false
+    orm: drizzle
+  - id: WebMemoryProposal
+    module: web
+    table: stat.web_memory_proposal
+    aggregateRoot: false
+    orm: drizzle
+  - id: DashboardSnapshot
+    module: web
+    table: stat.dashboard_snapshot
+    aggregateRoot: false
+    orm: drizzle
+  - id: BriefItem
+    module: web
+    table: stat.brief_item
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectCheckout
+    module: project
+    table: ref.project_checkout
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectScan
+    module: project
+    table: stat.project_scan
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectPlan
+    module: project
+    table: stat.project_plan
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectDecision
+    module: project
+    table: stat.project_decision
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectScaffold
+    module: project
+    table: stat.project_scaffold
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectPipelineRun
+    module: project
+    table: stat.project_pipeline_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectDeployRun
+    module: project
+    table: stat.project_deploy_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectAutopilotRun
+    module: project
+    table: stat.project_autopilot_run
+    aggregateRoot: false
+    orm: drizzle
+  - id: UsageEvent
+    module: platform
+    table: stat.usage_event
+    aggregateRoot: false
+    orm: drizzle
+  - id: RuntimeError
+    module: platform
+    table: stat.runtime_error
+    aggregateRoot: false
+    orm: drizzle
+  - id: IssueFiling
+    module: platform
+    table: stat.issue_filing
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectIdea
+    module: project
+    table: stat.project_idea
+    aggregateRoot: false
+    orm: drizzle
+  - id: WechatPush
+    module: platform
+    table: stat.wechat_push
+    aggregateRoot: false
+    orm: drizzle
+  - id: SharedResource
+    module: platform
+    table: ref.shared_resource
+    aggregateRoot: false
+    orm: drizzle
+  - id: SharedSetting
+    module: platform
+    table: ref.shared_setting
+    aggregateRoot: false
+    orm: drizzle
+  - id: ProjectSharedResource
+    module: project
+    table: ref.project_shared_resource
+    aggregateRoot: false
+    orm: drizzle
+  - id: RadarItem
+    module: web
+    table: stat.radar_item
+    aggregateRoot: false
+    orm: drizzle
+  - id: SalesConfig
+    module: sales
+    table: sales.config
+    aggregateRoot: false
+    orm: drizzle
+  - id: SalesLead
+    module: sales
+    table: sales.lead
+    aggregateRoot: false
+    orm: drizzle
+  - id: SalesProduct
+    module: sales
+    table: sales.product
+    aggregateRoot: false
+    orm: drizzle
+  - id: SalesOrder
+    module: sales
+    table: sales.order
+    aggregateRoot: false
+    orm: drizzle
+  - id: SalesRun
+    module: sales
+    table: sales.run
+    aggregateRoot: false
+    orm: drizzle
+requirements:
+  - id: REQ-ADM-013
+    summary: "公司基础信息维护与跨模块共用"
+    acceptance: "NOT_RUN"
+  - id: REQ-AUDIT-001
+    summary: "TC-AUDIT-001/002"
+    acceptance: "NOT_RUN"
+  - id: REQ-AUDIT-002
+    summary: "哈希链增量导出与链头持久化"
+    acceptance: "NOT_RUN"
+  - id: REQ-AUDIT-003
+    summary: "保留期、格式与可迁移性"
+    acceptance: "NOT_RUN"
+  - id: REQ-AUDIT-004
+    summary: "恢复一致性校验与失败告警"
+    acceptance: "NOT_RUN"
+  - id: REQ-CONFLICT-001
+    summary: "TC-CONFLICT-001/002"
+    acceptance: "NOT_RUN"
+  - id: REQ-CONFLICT-002
+    summary: "汇总口径：总额含冻结 + 脚注"
+    acceptance: "NOT_RUN"
+  - id: REQ-CONFLICT-003
+    summary: "裁决卡与裁决后处置"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-001
+    summary: "员工插件清单与 manifest"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-002
+    summary: "安装、启用、停用与卸载"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-003
+    summary: "派工隔离与最小权限"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-004
+    summary: "版本、兼容与依赖"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-005
+    summary: "单员工/跨员工流程归属"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-006
+    summary: "员工包导出"
+    acceptance: "NOT_RUN"
+  - id: REQ-EMP-007
+    summary: "员工包导入"
+    acceptance: "NOT_RUN"
+  - id: REQ-OPS-001
+    summary: "TC-OPS-002、003、005"
+    acceptance: "NOT_RUN"
+  - id: REQ-OPS-002
+    summary: "TC-OPS-001、004"
+    acceptance: "NOT_RUN"
+  - id: REQ-OPS-003
+    summary: "反馈投递治理"
+    acceptance: "NOT_RUN"
+  - id: REQ-OPS-004
+    summary: "TC-WECHAT-001..005"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-016
+    summary: "TC-PRJ-001"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-017
+    summary: "TC-PRJ-002"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-018
+    summary: "TC-PRJ-003"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-019
+    summary: "TC-PRJ-004"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-020
+    summary: "TC-PRJ-005"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-021
+    summary: "TC-PRJ-006"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-022
+    summary: "TC-PRJ-007"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-023
+    summary: "TC-RES-001、004、005"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-024
+    summary: "远程管理方式与公司默认口径"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-025
+    summary: "TC-RES-002、003"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-026
+    summary: "项目基础资源绑定与追溯"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-027
+    summary: "建项目自动检出（项目自动驾驶）"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-028
+    summary: "仓库静态扫描与档案回填"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-029
+    summary: "自动生成开发/测试/部署计划"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-030
+    summary: "裁决队列与人工放行"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-031
+    summary: "TC-AUTO-005、006、007"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-032
+    summary: "自动跑测试流水线"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-033
+    summary: "自动发布测试环境"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-034
+    summary: "TC-AUTO-008、009"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-035
+    summary: "TC-IDEA-001..005"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-036
+    summary: "SVN 版本库检出（公司主用版本库）"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-037
+    summary: "自动驾驶控制台（状态/当前执行/执行记录/路线图/归档）"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-038
+    summary: "项目描述从版本库抽取（人工优先）"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-039
+    summary: "基于项目内容的计划生成"
+    acceptance: "NOT_RUN"
+  - id: REQ-PRJ-040
+    summary: "按计划自动推进项目并补齐交付物"
+    acceptance: "NOT_RUN"
+  - id: REQ-SALES-001
+    summary: "虚拟销售自动经营（雷达→上架→接单→交付→收款记账）"
+    acceptance: "NOT_RUN"
+  - id: REQ-TASK-001
+    summary: "TC-TASK-001/002/003"
+    acceptance: "NOT_RUN"
+  - id: REQ-TASK-002
+    summary: "TC-TASK-004"
+    acceptance: "NOT_RUN"
+  - id: REQ-TASK-003
+    summary: "任务幂等、重试与告警"
+    acceptance: "NOT_RUN"
+  - id: REQ-TOKEN-001
+    summary: "TC-TOKEN-001/002"
+    acceptance: "NOT_RUN"
+  - id: REQ-TOKEN-002
+    summary: "令牌范围与有效期约束"
+    acceptance: "NOT_RUN"
+  - id: REQ-TOKEN-003
+    summary: "令牌日志不落敏感值"
+    acceptance: "NOT_RUN"
+  - id: REQ-VIEW-001
+    summary: "TC-VIEW-001"
+    acceptance: "NOT_RUN"
+  - id: REQ-VIEW-002
+    summary: "视图清单与员工授权声明"
+    acceptance: "NOT_RUN"
+  - id: REQ-VIEW-003
+    summary: "敏感字段不落视图"
+    acceptance: "NOT_RUN"
+  - id: REQ-VIEW-004
+    summary: "跨域明细二次派工"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-001
+    summary: "TC-WEB-005"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-002
+    summary: "TC-WEB-002"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-003
+    summary: "TC-WEB-001"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-004
+    summary: "TC-WEB-003"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-005
+    summary: "TC-WEB-004"
+    acceptance: "NOT_RUN"
+  - id: REQ-WEB-006
+    summary: "表现层权限、审计与隐私"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-001
+    summary: "TC-WF-001/002"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-002
+    summary: "TC-WF-003/004"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-003
+    summary: "TC-WF-005"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-004
+    summary: "风险等级硬规则"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-005
+    summary: "异常根因诊断与分流"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-006
+    summary: "Registry 只读快照与高可用"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-007
+    summary: "回滚分阶段机制"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-008
+    summary: "灰度上线、观察期与膨胀治理"
+    acceptance: "NOT_RUN"
+  - id: REQ-WF-009
+    summary: "沙箱、三关测试与超时绑定"
+    acceptance: "NOT_RUN"
+usecases:
+  - id: UC-001
+    req: REQ-VIEW-001
+    entity: ["ViewGrant","EmployeePlugin","AuditLog"]
+    api: ["queryView"]
+    tests: ["TC-VIEW-001"]
+  - id: UC-001
+    req: REQ-VIEW-002
+    entity: ["ViewGrant","EmployeePlugin","AuditLog"]
+    api: ["queryView"]
+    tests: ["TC-VIEW-001"]
+  - id: UC-001
+    req: REQ-VIEW-004
+    entity: ["ViewGrant","EmployeePlugin","AuditLog"]
+    api: ["queryView"]
+    tests: ["TC-VIEW-001"]
+  - id: UC-002
+    req: REQ-TOKEN-001
+    entity: ["Token","CustomerSensitive","AuditLog"]
+    api: ["issueToken","consumeToken"]
+    tests: ["TC-TOKEN-001","TC-TOKEN-002"]
+  - id: UC-002
+    req: REQ-TOKEN-002
+    entity: ["Token","CustomerSensitive","AuditLog"]
+    api: ["issueToken","consumeToken"]
+    tests: ["TC-TOKEN-001","TC-TOKEN-002"]
+  - id: UC-002
+    req: REQ-TOKEN-003
+    entity: ["Token","CustomerSensitive","AuditLog"]
+    api: ["issueToken","consumeToken"]
+    tests: ["TC-TOKEN-001","TC-TOKEN-002"]
+  - id: UC-002
+    req: REQ-VIEW-003
+    entity: ["Token","CustomerSensitive","AuditLog"]
+    api: ["issueToken","consumeToken"]
+    tests: ["TC-TOKEN-001","TC-TOKEN-002"]
+  - id: UC-003
+    req: REQ-CONFLICT-001
+    entity: ["ConflictQueue","Ledger","Decision","AuditLog"]
+    api: ["openConflict","resolveConflict"]
+    tests: ["TC-CONFLICT-001","TC-CONFLICT-002"]
+  - id: UC-003
+    req: REQ-CONFLICT-002
+    entity: ["ConflictQueue","Ledger","Decision","AuditLog"]
+    api: ["openConflict","resolveConflict"]
+    tests: ["TC-CONFLICT-001","TC-CONFLICT-002"]
+  - id: UC-003
+    req: REQ-CONFLICT-003
+    entity: ["ConflictQueue","Ledger","Decision","AuditLog"]
+    api: ["openConflict","resolveConflict"]
+    tests: ["TC-CONFLICT-001","TC-CONFLICT-002"]
+  - id: UC-004
+    req: REQ-WF-001
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-EMP-005
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-WF-004
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-WF-006
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-WF-007
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-WF-008
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-004
+    req: REQ-WF-009
+    entity: ["WorkflowRegistry","EmployeePlugin","AuditLog"]
+    api: ["registerWorkflow"]
+    tests: ["TC-WF-001","TC-WF-002"]
+  - id: UC-005
+    req: REQ-WF-002
+    entity: ["WorkflowInstance","WorkflowNodeRun","Ledger"]
+    api: ["startInstance","completeNode"]
+    tests: ["TC-WF-003","TC-WF-004"]
+  - id: UC-006
+    req: REQ-WF-003
+    entity: ["VerifierVerdict","WorkflowInstance","AuditLog"]
+    api: ["recordVerdict"]
+    tests: ["TC-WF-005"]
+  - id: UC-006
+    req: REQ-WF-005
+    entity: ["VerifierVerdict","WorkflowInstance","AuditLog"]
+    api: ["recordVerdict"]
+    tests: ["TC-WF-005"]
+  - id: UC-007
+    req: REQ-AUDIT-001
+    entity: ["AuditLog","AuditChainHead","AuditExport"]
+    api: ["listAudits","exportAudits"]
+    tests: ["TC-AUDIT-001","TC-AUDIT-002"]
+  - id: UC-007
+    req: REQ-AUDIT-002
+    entity: ["AuditLog","AuditChainHead","AuditExport"]
+    api: ["listAudits","exportAudits"]
+    tests: ["TC-AUDIT-001","TC-AUDIT-002"]
+  - id: UC-007
+    req: REQ-AUDIT-003
+    entity: ["AuditLog","AuditChainHead","AuditExport"]
+    api: ["listAudits","exportAudits"]
+    tests: ["TC-AUDIT-001","TC-AUDIT-002"]
+  - id: UC-007
+    req: REQ-AUDIT-004
+    entity: ["AuditLog","AuditChainHead","AuditExport"]
+    api: ["listAudits","exportAudits"]
+    tests: ["TC-AUDIT-001","TC-AUDIT-002"]
+  - id: UC-008
+    req: REQ-TASK-001
+    entity: ["TaskSchedule","TaskRun","Notification","AuditLog"]
+    api: ["listTasks","upsertTask","runTask"]
+    tests: ["TC-TASK-001","TC-TASK-002","TC-TASK-003"]
+  - id: UC-008
+    req: REQ-TASK-003
+    entity: ["TaskSchedule","TaskRun","Notification","AuditLog"]
+    api: ["listTasks","upsertTask","runTask"]
+    tests: ["TC-TASK-001","TC-TASK-002","TC-TASK-003"]
+  - id: UC-009
+    req: REQ-TASK-002
+    entity: ["DailyReport","TaskRun","Notification","TaxCalendar","Contract","ConflictQueue"]
+    api: ["getDailyReport","runTask"]
+    tests: ["TC-TASK-004"]
+  - id: UC-010
+    req: REQ-WEB-003
+    entity: ["WebIngestItem","AuditLog"]
+    api: ["ingestText","listIngestInbox","confirmIngest"]
+    tests: ["TC-WEB-001"]
+  - id: UC-011
+    req: REQ-WEB-002
+    entity: ["WebSessionGrant","WebSessionMessage","WebMemoryCard","WebMemoryProposal","AuditLog"]
+    api: ["grantSession","revokeSession","getSessionContext","searchMemory","proposeMemory","confirmMemoryProposal"]
+    tests: ["TC-WEB-002"]
+  - id: UC-011
+    req: REQ-WEB-006
+    entity: ["WebSessionGrant","WebSessionMessage","WebMemoryCard","WebMemoryProposal","AuditLog"]
+    api: ["grantSession","revokeSession","getSessionContext","searchMemory","proposeMemory","confirmMemoryProposal"]
+    tests: ["TC-WEB-002"]
+  - id: UC-012
+    req: REQ-WEB-004
+    entity: ["DashboardSnapshot","BriefItem","ConflictQueue","WorkflowInstance","TaskRun","AuditLog"]
+    api: ["getDashboard"]
+    tests: ["TC-WEB-003"]
+  - id: UC-013
+    req: REQ-WEB-005
+    entity: ["RadarItem","TaskSchedule","TaskRun","AuditLog"]
+    api: ["listRadar","runTask"]
+    tests: ["TC-WEB-004"]
+  - id: UC-014
+    req: REQ-WEB-001
+    entity: ["WebIngestItem","DashboardSnapshot"]
+    api: ["getWebManifest"]
+    tests: ["TC-WEB-005"]
+  - id: UC-015
+    req: REQ-PRJ-016
+    entity: ["Project","ProjectMilestone","WorkLog","AuditLog"]
+    api: ["listProjectMilestones","createProjectMilestone"]
+    tests: ["TC-PRJ-001"]
+  - id: UC-016
+    req: REQ-PRJ-017
+    entity: ["CodeRepository","Project","AuditLog"]
+    api: ["listCodeRepositories","registerCodeRepository"]
+    tests: ["TC-PRJ-002"]
+  - id: UC-017
+    req: REQ-PRJ-018
+    entity: ["ArtifactRepository","ReleaseOrder","AuditLog"]
+    api: ["listArtifactRepositories","registerArtifactRepository"]
+    tests: ["TC-PRJ-003"]
+  - id: UC-018
+    req: REQ-PRJ-019
+    entity: ["DeployEnvironment","ReleaseOrder","AuditLog"]
+    api: ["listDeployEnvironments","registerDeployEnvironment","listReleaseOrders","createReleaseOrder","approveReleaseOrder"]
+    tests: ["TC-PRJ-004"]
+  - id: UC-019
+    req: REQ-PRJ-020
+    entity: ["TestPlan","TestCase","TestSuite","TestRun","TestResult","Defect","AuditLog"]
+    api: ["createTestPlan","createTestRun","recordTestResult","listDefects"]
+    tests: ["TC-PRJ-005"]
+  - id: UC-020
+    req: REQ-PRJ-021
+    entity: ["TestPlan","TestRun","TestResult","Defect","AuditLog"]
+    api: ["createTestRun","recordTestResult","listDefects"]
+    tests: ["TC-PRJ-006"]
+  - id: UC-021
+    req: REQ-PRJ-022
+    entity: ["Project","ProjectMilestone","WorkLog","AuditLog"]
+    api: ["listProjectMilestones","createProjectMilestone"]
+    tests: ["TC-PRJ-007"]
+  - id: UC-022
+    req: REQ-PRJ-023
+    entity: ["SharedResource","SharedSetting","AuditLog"]
+    api: ["listSharedResources","createSharedResource","updateSharedResource","deleteSharedResource","getSharedResourceDefaults"]
+    tests: ["TC-RES-001","TC-RES-004","TC-RES-005"]
+  - id: UC-022
+    req: REQ-PRJ-024
+    entity: ["SharedResource","SharedSetting","AuditLog"]
+    api: ["listSharedResources","createSharedResource","updateSharedResource","deleteSharedResource","getSharedResourceDefaults"]
+    tests: ["TC-RES-001","TC-RES-004","TC-RES-005"]
+  - id: UC-023
+    req: REQ-PRJ-025
+    entity: ["Project","SharedResource","ProjectSharedResource","AuditLog"]
+    api: ["createAdminProject","listProjectSharedResources","bindProjectSharedResources","unbindProjectSharedResource"]
+    tests: ["TC-RES-002","TC-RES-003"]
+  - id: UC-023
+    req: REQ-PRJ-026
+    entity: ["Project","SharedResource","ProjectSharedResource","AuditLog"]
+    api: ["createAdminProject","listProjectSharedResources","bindProjectSharedResources","unbindProjectSharedResource"]
+    tests: ["TC-RES-002","TC-RES-003"]
+  - id: UC-024
+    req: REQ-PRJ-027
+    entity: ["Project","CodeRepository","ProjectCheckout","ProjectScan","ProjectAutopilotRun","AuditLog"]
+    api: ["createAdminProject","bootstrapProjectAutopilot","getProjectAutopilot","listAutopilotProjects","archiveProject","unarchiveProject"]
+    tests: ["TC-AUTO-001","TC-AUTO-010","TC-AUTO-011","TC-AUTO-012","TC-AUTO-013","TC-AUTO-015","TC-AUTO-016"]
+  - id: UC-024
+    req: REQ-PRJ-028
+    entity: ["Project","CodeRepository","ProjectCheckout","ProjectScan","ProjectAutopilotRun","AuditLog"]
+    api: ["createAdminProject","bootstrapProjectAutopilot","getProjectAutopilot","listAutopilotProjects","archiveProject","unarchiveProject"]
+    tests: ["TC-AUTO-001","TC-AUTO-010","TC-AUTO-011","TC-AUTO-012","TC-AUTO-013","TC-AUTO-015","TC-AUTO-016"]
+  - id: UC-024
+    req: REQ-PRJ-036
+    entity: ["Project","CodeRepository","ProjectCheckout","ProjectScan","ProjectAutopilotRun","AuditLog"]
+    api: ["createAdminProject","bootstrapProjectAutopilot","getProjectAutopilot","listAutopilotProjects","archiveProject","unarchiveProject"]
+    tests: ["TC-AUTO-001","TC-AUTO-010","TC-AUTO-011","TC-AUTO-012","TC-AUTO-013","TC-AUTO-015","TC-AUTO-016"]
+  - id: UC-024
+    req: REQ-PRJ-037
+    entity: ["Project","CodeRepository","ProjectCheckout","ProjectScan","ProjectAutopilotRun","AuditLog"]
+    api: ["createAdminProject","bootstrapProjectAutopilot","getProjectAutopilot","listAutopilotProjects","archiveProject","unarchiveProject"]
+    tests: ["TC-AUTO-001","TC-AUTO-010","TC-AUTO-011","TC-AUTO-012","TC-AUTO-013","TC-AUTO-015","TC-AUTO-016"]
+  - id: UC-025
+    req: REQ-PRJ-029
+    entity: ["Project","ProjectPlan","ProjectDecision","ProjectMilestone","TestPlan","TestCase","DeployEnvironment","ProjectAutopilotRun","AuditLog"]
+    api: ["getProjectAutopilot","listProjectPlans","listProjectDecisions","decideProjectDecision"]
+    tests: ["TC-AUTO-002","TC-AUTO-003","TC-AUTO-004","TC-AUTO-014"]
+  - id: UC-025
+    req: REQ-PRJ-030
+    entity: ["Project","ProjectPlan","ProjectDecision","ProjectMilestone","TestPlan","TestCase","DeployEnvironment","ProjectAutopilotRun","AuditLog"]
+    api: ["getProjectAutopilot","listProjectPlans","listProjectDecisions","decideProjectDecision"]
+    tests: ["TC-AUTO-002","TC-AUTO-003","TC-AUTO-004","TC-AUTO-014"]
+  - id: UC-025
+    req: REQ-PRJ-037
+    entity: ["Project","ProjectPlan","ProjectDecision","ProjectMilestone","TestPlan","TestCase","DeployEnvironment","ProjectAutopilotRun","AuditLog"]
+    api: ["getProjectAutopilot","listProjectPlans","listProjectDecisions","decideProjectDecision"]
+    tests: ["TC-AUTO-002","TC-AUTO-003","TC-AUTO-004","TC-AUTO-014"]
+  - id: UC-025
+    req: REQ-PRJ-038
+    entity: ["Project","ProjectPlan","ProjectDecision","ProjectMilestone","TestPlan","TestCase","DeployEnvironment","ProjectAutopilotRun","AuditLog"]
+    api: ["getProjectAutopilot","listProjectPlans","listProjectDecisions","decideProjectDecision"]
+    tests: ["TC-AUTO-002","TC-AUTO-003","TC-AUTO-004","TC-AUTO-014"]
+  - id: UC-025
+    req: REQ-PRJ-039
+    entity: ["Project","ProjectPlan","ProjectDecision","ProjectMilestone","TestPlan","TestCase","DeployEnvironment","ProjectAutopilotRun","AuditLog"]
+    api: ["getProjectAutopilot","listProjectPlans","listProjectDecisions","decideProjectDecision"]
+    tests: ["TC-AUTO-002","TC-AUTO-003","TC-AUTO-004","TC-AUTO-014"]
+  - id: UC-026
+    req: REQ-PRJ-031
+    entity: ["Project","ProjectScaffold","ProjectPipelineRun","ProjectDeployRun","ReleaseOrder","ProjectDecision","AuditLog"]
+    api: ["bootstrapProjectAutopilot","deployProjectTest","decideProjectDecision"]
+    tests: ["TC-AUTO-005","TC-AUTO-006","TC-AUTO-007"]
+  - id: UC-026
+    req: REQ-PRJ-032
+    entity: ["Project","ProjectScaffold","ProjectPipelineRun","ProjectDeployRun","ReleaseOrder","ProjectDecision","AuditLog"]
+    api: ["bootstrapProjectAutopilot","deployProjectTest","decideProjectDecision"]
+    tests: ["TC-AUTO-005","TC-AUTO-006","TC-AUTO-007"]
+  - id: UC-026
+    req: REQ-PRJ-033
+    entity: ["Project","ProjectScaffold","ProjectPipelineRun","ProjectDeployRun","ReleaseOrder","ProjectDecision","AuditLog"]
+    api: ["bootstrapProjectAutopilot","deployProjectTest","decideProjectDecision"]
+    tests: ["TC-AUTO-005","TC-AUTO-006","TC-AUTO-007"]
+  - id: UC-027
+    req: REQ-OPS-002
+    entity: ["UsageEvent","IssueFiling","AuditLog"]
+    api: ["getUsageSummary","generateUsageInsight"]
+    tests: ["TC-OPS-001","TC-OPS-004"]
+  - id: UC-027
+    req: REQ-OPS-003
+    entity: ["UsageEvent","IssueFiling","AuditLog"]
+    api: ["getUsageSummary","generateUsageInsight"]
+    tests: ["TC-OPS-001","TC-OPS-004"]
+  - id: UC-028
+    req: REQ-OPS-001
+    entity: ["RuntimeError","IssueFiling","AuditLog"]
+    api: ["listIssues","syncIssues"]
+    tests: ["TC-OPS-002","TC-OPS-003","TC-OPS-005"]
+  - id: UC-029
+    req: REQ-PRJ-034
+    entity: ["Project","CodeRepository","ProjectPlan","ProjectMilestone","TestPlan","DeployEnvironment","ProjectDecision","AuditLog"]
+    api: ["bootstrapProjectAutopilot","getProjectAutopilot"]
+    tests: ["TC-AUTO-008","TC-AUTO-009"]
+  - id: UC-030
+    req: REQ-PRJ-035
+    entity: ["Project","ProjectIdea","CodeRepository","ProjectDecision","AuditLog"]
+    api: ["analyzeIdea","createProjectFromIdea","listProjectIdeas","bootstrapProjectAutopilot"]
+    tests: ["TC-IDEA-001","TC-IDEA-002","TC-IDEA-003","TC-IDEA-004","TC-IDEA-005"]
+  - id: UC-031
+    req: REQ-OPS-004
+    entity: ["WechatPush","ProjectDecision","AuditLog"]
+    api: ["getWechatStatus","listWechatOutbox","pushWechatText","syncWechatOutbox"]
+    tests: ["TC-WECHAT-001","TC-WECHAT-002","TC-WECHAT-003","TC-WECHAT-004","TC-WECHAT-005"]
+  - id: UC-032
+    req: REQ-PRJ-040
+    entity: ["Project","ProjectPlan","ProjectAutopilotRun","ProjectMilestone","ProjectDecision","AuditLog"]
+    api: ["getProjectAutopilot","listAutopilotProjects"]
+    tests: ["TC-AUTO-017","TC-AUTO-018","TC-AUTO-019"]
+  - id: UC-033
+    req: REQ-ADM-013
+    entity: ["CompanyProfile","AuditLog"]
+    api: ["getCompanyProfile","updateCompanyProfile"]
+    tests: ["TC-ADM-001","TC-ADM-002","TC-ADM-003"]
+  - id: UC-034
+    req: REQ-SALES-001
+    entity: ["SalesConfig","SalesLead","SalesProduct","SalesOrder","SalesRun"]
+    api: ["getSalesConfig","updateSalesConfig","listSalesLeads","decideSalesLead","listSalesProducts","confirmSalesListing","markSalesManualListed","pauseSalesProduct","listSalesOrders","generateSalesDeliverable","confirmSalesShip","listSalesRuns","runSalesRadarNow"]
+    tests: ["TC-SALES-001","TC-SALES-002","TC-SALES-003","TC-SALES-004","TC-SALES-005"]
+  - id: UC-035
+    req: REQ-EMP-001
+    entity: ["EmployeePlugin"]
+    api: []
+    tests: ["TC-EMP-001"]
+  - id: UC-036
+    req: REQ-EMP-002
+    entity: ["EmployeePlugin","AuditLog"]
+    api: []
+    tests: ["TC-EMP-002"]
+  - id: UC-037
+    req: REQ-EMP-003
+    entity: ["EmployeePlugin","Token"]
+    api: []
+    tests: ["TC-EMP-001"]
+  - id: UC-038
+    req: REQ-EMP-004
+    entity: ["EmployeePlugin"]
+    api: []
+    tests: ["TC-EMP-001"]
+  - id: UC-039
+    req: REQ-EMP-006
+    entity: ["EmployeePlugin"]
+    api: []
+    tests: ["TC-EMP-003"]
+  - id: UC-040
+    req: REQ-EMP-007
+    entity: ["EmployeePlugin","AuditLog"]
+    api: []
+    tests: ["TC-EMP-003"]
+permissions: []   # L1 档位不要求权限码；启用 C 模式前补齐
+roles: []         # L1 档位不要求角色授权
