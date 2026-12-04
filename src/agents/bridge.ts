@@ -2,12 +2,16 @@
  * Super Agent 桥（OPC-SDD-003 §4）：opc-xuanji 依赖 dsh-super-agents 的唯一跨层出口。
  *
  * 契约纪律：
- * - 只走回环 HTTP（/api/dsh-super-agents/*），无凭据、无进程内直调（依赖方向单向）；
+ * - 只走回环 HTTP（/api/dsh-super-agents/*），无进程内直调（依赖方向单向）；
+ * - 凭据：DSH 0.2.3 起 web 路由默认 required，匿名回环调用会收到 401 "unauthorized"。
+ *   桥在收到 401 时自动用启动令牌（launch-token 文件，systemd ExecStartPost 每次重启刷新）
+ *   走根路由 token 交换换 dsh-auth-* 会话 Cookie，缓存后重试一次；令牌文件缺失时如实报错。
  * - 每请求超时（默认 8s），连接失败/非 2xx 统一抛 OpcError(ERR.AGENT_UNAVAILABLE)，
  *   调用方（工具层）转成对用户可读的降级文案，绝不拖垮中枢其余功能；
  * - upsertAgent 以 agent 名为键幂等（先 list 后 create/update）；
  * - fetchImpl 可注入，单元测试用本地桩服务器验证请求形状与错误映射。
  */
+import { readFileSync } from "node:fs";
 import { OpcError, ERR } from "../platform/errors.ts";
 
 export interface BridgeAgentRow {
@@ -50,20 +54,29 @@ export interface BridgeOptions {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  /** 启动令牌文件路径；缺省取 env OPC_DSH_LAUNCH_TOKEN_FILE，再缺省取本机 dsh 部署约定路径。 */
+  tokenFile?: string;
 }
 
 const DEFAULT_BASE = "http://127.0.0.1:3081";
 const UNAVAILABLE_HINT = "dsh-super-agents 不可达：确认它已安装并在同一 web profile 启用（默认回环 3081）";
+const DEFAULT_TOKEN_FILE = "/home/canetwork/dsh/launch-token";
 
 export class SuperAgentsBridge {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
+  private readonly tokenFile: string;
+  /** 交换来的会话 Cookie（形如 "dsh-auth-xxx=v1...."）；空串表示尚未取得。 */
+  private authCookie = "";
+  /** 并发请求共享同一次令牌交换，避免 401 惊群。 */
+  private authPending: Promise<string> | null = null;
 
   constructor(options: BridgeOptions = {}) {
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE).replace(/\/+$/, "");
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = options.timeoutMs ?? 8_000;
+    this.tokenFile = options.tokenFile ?? (process.env.OPC_DSH_LAUNCH_TOKEN_FILE?.trim() || DEFAULT_TOKEN_FILE);
   }
 
   /** 健康板；不可达时返回 reachable:false（供 /health 聚合，不抛错）。短超时，避免拖慢健康检查。 */
@@ -76,35 +89,118 @@ export class SuperAgentsBridge {
     }
   }
 
-  /** 底层请求：超时 + 错误码归一。非 2xx / 网络失败一律 ERR-AGENT-001。 */
+  /** 底层请求：超时 + 错误码归一。非 2xx / 网络失败一律 ERR-AGENT-001；401 时换 Cookie 重试一次。 */
   private async request<T>(path: string, init: { method?: string; body?: unknown; timeoutMs?: number } = {}): Promise<T> {
+    const first = await this.attempt(path, init, this.authCookie);
+    if (first.status !== 401) return this.parse<T>(path, first);
+    const cookie = await this.refreshAuth();
+    if (cookie === "") {
+      throw new OpcError(
+        ERR.AGENT_UNAVAILABLE,
+        `dsh-super-agents ${path} 被拒绝（401）：缺少会话凭据，且启动令牌交换失败（检查令牌文件 ${this.tokenFile} 是否存在且非空）`,
+        502,
+      );
+    }
+    const second = await this.attempt(path, init, cookie);
+    if (second.status === 401) {
+      throw new OpcError(
+        ERR.AGENT_UNAVAILABLE,
+        `dsh-super-agents ${path} 被拒绝（401）：令牌交换成功但会话仍被拒，确认 dsh 主机与令牌文件（${this.tokenFile}）属于同一实例`,
+        502,
+      );
+    }
+    return this.parse<T>(path, second);
+  }
+
+  /** 单次 HTTP 尝试：只负责发出去、拿回状态与文本；错误映射交给 parse。 */
+  private async attempt(
+    path: string,
+    init: { method?: string; body?: unknown; timeoutMs?: number },
+    cookie: string,
+  ): Promise<{ status: number; ok: boolean; text: string }> {
     const controller = new AbortController();
     const timeout = init.timeoutMs ?? this.timeoutMs;
     const timer = setTimeout(() => controller.abort(), timeout);
     try {
+      const headers: Record<string, string> = {};
+      if (init.body !== undefined) headers["content-type"] = "application/json";
+      if (cookie !== "") headers["cookie"] = cookie;
       const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: init.method ?? "GET",
         signal: controller.signal,
-        ...(init.body !== undefined
-          ? { headers: { "content-type": "application/json" }, body: JSON.stringify(init.body) }
-          : {}),
+        headers,
+        ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
       });
       const text = await response.text();
-      let data: unknown = {};
-      try {
-        data = text ? JSON.parse(text) : {};
-      } catch {
-        throw new OpcError(ERR.AGENT_UNAVAILABLE, `dsh-super-agents 响应非 JSON（${path}）`, 502);
-      }
-      if (!response.ok) {
-        const detail = (data as { error?: string }).error ?? `HTTP ${response.status}`;
-        throw new OpcError(ERR.AGENT_UNAVAILABLE, `dsh-super-agents ${path} 失败：${detail}`, 502);
-      }
-      return data as T;
+      return { status: response.status, ok: response.ok, text };
     } catch (error) {
       if (error instanceof OpcError) throw error;
-      const reason = error instanceof Error && error.name === "AbortError" ? `超时 ${this.timeoutMs}ms` : String((error as Error)?.message ?? error);
+      const reason = error instanceof Error && error.name === "AbortError" ? `超时 ${timeout}ms` : String((error as Error)?.message ?? error);
       throw new OpcError(ERR.AGENT_UNAVAILABLE, `${UNAVAILABLE_HINT}（${reason}）`, 502);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** 响应体解析与错误码归一（与原实现一致：非 JSON / 非 2xx 均 ERR-AGENT-001）。 */
+  private parse<T>(path: string, res: { status: number; ok: boolean; text: string }): T {
+    let data: unknown = {};
+    try {
+      data = res.text ? JSON.parse(res.text) : {};
+    } catch {
+      throw new OpcError(ERR.AGENT_UNAVAILABLE, `dsh-super-agents 响应非 JSON（${path}，HTTP ${res.status}）`, 502);
+    }
+    if (!res.ok) {
+      const detail = (data as { error?: string }).error ?? `HTTP ${res.status}`;
+      throw new OpcError(ERR.AGENT_UNAVAILABLE, `dsh-super-agents ${path} 失败：${detail}`, 502);
+    }
+    return data as T;
+  }
+
+  /** 用启动令牌换会话 Cookie；并发共享一次交换，成功后缓存（主机重启换签名密钥后旧 Cookie 失效，再走 401 重换）。 */
+  private refreshAuth(): Promise<string> {
+    if (this.authPending === null) {
+      this.authPending = this.exchangeCookie()
+        .then((cookie) => {
+          this.authCookie = cookie;
+          return cookie;
+        })
+        .finally(() => {
+          this.authPending = null;
+        });
+    }
+    return this.authPending;
+  }
+
+  /** 根路由 token 交换（DSH token 插件）：GET /?token=<launch-token> → 303 + Set-Cookie: dsh-auth-*。 */
+  private async exchangeCookie(): Promise<string> {
+    let token = "";
+    try {
+      token = readFileSync(this.tokenFile, "utf8").trim();
+    } catch {
+      return "";
+    }
+    if (token === "") return "";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/?token=${encodeURIComponent(token)}`, {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      if (res.status < 300 || res.status >= 400) return "";
+      const getter = (res.headers as { getSetCookie?: () => string[] }).getSetCookie;
+      const lines: string[] = typeof getter === "function"
+        ? getter.call(res.headers)
+        : [res.headers.get("set-cookie") ?? ""];
+      for (const line of lines) {
+        const pair = String(line ?? "").split(";")[0]?.trim() ?? "";
+        if (pair.split("=")[0]?.startsWith("dsh-auth-") === true) return pair;
+      }
+      return "";
+    } catch {
+      return "";
     } finally {
       clearTimeout(timer);
     }
