@@ -791,6 +791,63 @@ test("TC-AUTO-018 编码 agent 补齐实现、流水线通过、发布测试环�
   assert.match(release, /测试环境发布状态：ok/);
 });
 
+test("TC-AUTO-027 编码 agent 超时但产物完整：按完成回收；无产物仍转裁决", async () => {
+  // 场景一：run 状态 timeout（长构建拖过时限被取消），但 result 已写完整结论 → 不得误报「未能完成」
+  const createdA = await call("POST", "/api/v1/admin/projects", {
+    name: "超时但已完成项目",
+    stage: "planning",
+    repository: { url: `file://${fixtureRepo}` },
+    autopilotOptions: { scaffold: false, pipeline: false, deployTest: false },
+  });
+  const projectIdA = createdA.json.data.id;
+  const audit = new AuditService(pool, { schemaVersion: "1" });
+  let pollsA = 0;
+  const agentsA = {
+    ensureCodingAgent: async () => ({ agentId: "a-fake" }),
+    dispatchCoding: async () => ({ runId: "run-fake-timeout" }),
+    codingResult: async () => {
+      pollsA += 1;
+      return pollsA === 1
+        ? { status: "running", head: "", artifact: "" }
+        : { status: "timeout", head: "结论：补齐 provider CRUD，415 项测试 0 失败", artifact: "结论：补齐 provider CRUD，415 项测试 0 失败\n\n- src/main/java/Provider.java" };
+    },
+    cancelCoding: async () => undefined,
+  };
+  const autopilotA = new ProjectAutopilotService(pool, audit, undefined, agentsA);
+  await autopilotA.advancePlan(projectIdA);
+  await autopilotA.advancePlan(projectIdA);
+  const buildA = await autopilotA.advancePlan(projectIdA);
+  assert.equal(buildA.waiting, true);
+  await autopilotA.advancePlan(projectIdA);
+  const reclaimed = await autopilotA.advancePlan(projectIdA);
+  assert.equal(reclaimed.agentReclaimed, true, "timeout 状态 + 完整产物应按完成回收");
+  assert.equal(reclaimed.nextTask, "verify");
+  const decisionsA = await call("GET", `/api/v1/admin/projects/${projectIdA}/decisions?status=pending`);
+  assert.equal(decisionsA.json.data.items.some((item: any) => item.topic === "coding_agent"), false, "不应产生 coding_agent 裁决");
+
+  // 场景二：run 状态 timeout 且无产物 → 仍判未完成，转裁决
+  const createdB = await call("POST", "/api/v1/admin/projects", {
+    name: "超时无产物项目",
+    stage: "planning",
+    repository: { url: `file://${fixtureRepo}` },
+    autopilotOptions: { scaffold: false, pipeline: false, deployTest: false },
+  });
+  const projectIdB = createdB.json.data.id;
+  const agentsB = {
+    ensureCodingAgent: async () => ({ agentId: "a-fake" }),
+    dispatchCoding: async () => ({ runId: "run-fake-empty" }),
+    codingResult: async () => ({ status: "timeout", head: "", artifact: "" }),
+    cancelCoding: async () => undefined,
+  };
+  const autopilotB = new ProjectAutopilotService(pool, new AuditService(pool, { schemaVersion: "1" }), undefined, agentsB);
+  let blockedB: any = null;
+  for (let i = 0; i < 6 && blockedB === null; i += 1) {
+    const step = await autopilotB.advancePlan(projectIdB);
+    if (step.blocked === true && step.blockTopic === "coding_agent") blockedB = step;
+  }
+  assert.ok(blockedB !== null, "timeout 且无产物应阻塞转裁决");
+});
+
 test("TC-AUTO-020 发布裁决「内置执行器」：老板拍板后自动 rsync 发布并继续完成", async () => {
   const deployRoot = await mkdtemp(join(tmpdir(), "opc-deploy-root-"));
   process.env.OPC_DEPLOY_ROOT = deployRoot;

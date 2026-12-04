@@ -1694,7 +1694,11 @@ export class ProjectAutopilotService {
     }
     const artifact = outcome?.artifact ?? "";
     const head = (outcome?.head ?? artifact.split("\n")[0] ?? "").trim();
-    const incomplete = outcome === null || artifact.trim() === "" || status === "failed" || status === "timeout" || head.startsWith("未完成：");
+    // timeout 只说明 run 到时限被取消，不代表交付物不完整：agent 常先写完 result 再被长构建拖住会话
+    // （如 mvn 全量构建超过 runTimeoutMs），此时产物是完整的。信产物不信状态：
+    // 产物非空且结论不以「未完成：」开头即按完成回收；failed 与缺产物仍判未完成。
+    const artifactComplete = outcome !== null && artifact.trim() !== "" && !head.startsWith("未完成：");
+    const incomplete = !artifactComplete || status === "failed";
     if (incomplete) {
       const steps = (await this.readPlanRun(runId)).steps;
       const blocked = await this.blockPlan(projectId, runId, dir, checkout, planRow, steps, stage, "coding_agent", "编码 agent 未能完成（" + (head === "" ? status : head).slice(0, 160) + "）：是否改人工实现？");
