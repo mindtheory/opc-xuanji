@@ -10,11 +10,11 @@
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "typescript": "^7.0.2"
   },
